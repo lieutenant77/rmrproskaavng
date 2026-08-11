@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учебный портал RMRP · ФСВНГ</title>
+    <style>
+        :root {
+            --bg-dark: #0a1a2e;
+            --bg-panel: #0f233a;
+            --accent: #8b1e2b;
+            --accent-hover: #a82432;
+            --gold: #c9a84c;
+            --text: #d4d9e2;
+            --text-light: #a3adbb;
+            --border: #1e3853;
+            --success: #2d7a3a;
+            --danger: #9e2a2b;
+            --warning: #b68b2c;
+            --sidebar-width: 240px;
+            --header-height: 64px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg-dark);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+        .sidebar-header .emblem { font-size: 42px; margin-bottom: 4px; }
+        .sidebar-header h2 {
+            font-size: 15px; font-weight: 600; letter-spacing: 0.5px;
+            color: var(--gold); text-transform: uppercase; line-height: 1.3;
+        }
+        .sidebar-header .subtitle { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+        .sidebar-nav { flex:1; padding:12px 0; display:flex; flex-direction:column; gap:2px; }
+        .nav-item {
+            display:flex; align-items:center; gap:12px; padding:10px 20px;
+            margin:0 8px; border-radius:6px; cursor:pointer; transition:0.15s;
+            font-size:14px; color:var(--text-light); border:none; background:none;
+            width:calc(100% - 16px); text-align:left;
+        }
+        .nav-item:hover { background:rgba(255,255,255,0.03); color:#fff; }
+        .nav-item.active {
+            background:rgba(139,30,43,0.25); color:#fff; font-weight:500;
+            border-left:3px solid var(--accent); padding-left:17px;
+        }
+        .nav-icon { font-size:18px; width:22px; text-align:center; flex-shrink:0; }
+        .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+        .topbar {
+            height:var(--header-height); background:var(--bg-panel);
+            border-bottom:1px solid var(--border); display:flex;
+            align-items:center; justify-content:space-between; padding:0 24px; flex-shrink:0;
+        }
+        .topbar h1 { font-size:18px; font-weight:600; color:#fff; }
+        .topbar-actions { display:flex; gap:10px; align-items:center; }
+        .btn {
+            padding:8px 16px; border-radius:6px; font-size:13px; font-weight:500;
+            cursor:pointer; border:none; transition:0.15s; font-family:var(--font);
+            display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+        }
+        .btn-accent { background:var(--accent); color:#fff; }
+        .btn-accent:hover { background:var(--accent-hover); }
+        .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+        .btn-outline:hover { background:rgba(255,255,255,0.04); border-color:#fff3; }
+        .btn-success { background:var(--success); color:#fff; }
+        .btn-danger { background:var(--danger); color:#fff; }
+        .btn-warning { background:var(--warning); color:#000; }
+        .btn-locked { opacity:0.6; pointer-events:none; background:#444; color:#aaa; border-color:#555; }
+        .admin-badge {
+            font-size:11px; background:var(--accent); color:#fff;
+            padding:3px 10px; border-radius:20px; font-weight:600; letter-spacing:0.5px; margin-left:6px;
+        }
+        .content-area { flex:1; overflow-y:auto; padding:24px; background:var(--bg-dark); }
+        .card {
+            background:var(--bg-panel); border:1px solid var(--border);
+            border-radius:10px; padding:20px; margin-bottom:16px;
+        }
+        .card h3 { font-size:16px; font-weight:600; margin-bottom:8px; color:#fff; }
+        .card p { font-size:14px; color:var(--text-light); line-height:1.6; }
+        .card-actions { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+        .grid-2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; }
+        .module-item {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:12px 16px; background:rgba(255,255,255,0.02);
+            border-radius:8px; margin-bottom:6px; border:1px solid transparent; transition:0.15s;
+        }
+        .module-item:hover { border-color:var(--border); background:rgba(255,255,255,0.04); }
+        .module-info h4 { font-size:15px; font-weight:500; color:#fff; }
+        .module-info span { font-size:12px; color:var(--text-light); }
+        .progress-bar { width:120px; height:6px; background:#1e3853; border-radius:3px; margin-top:4px; overflow:hidden; }
+        .progress-fill { height:100%; background:var(--success); border-radius:3px; width:0%; }
+        .modal-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+            display:flex; align-items:center; justify-content:center; z-index:1000;
+        }
+        .modal {
+            background:var(--bg-panel); border:1px solid var(--border);
+            border-radius:12px; padding:24px; width:500px; max-width:90vw;
+            max-height:80vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,0.5);
+        }
+        .modal h3 { margin-bottom:16px; color:#fff; }
+        .form-group { margin-bottom:14px; }
+        .form-group label { display:block; font-size:13px; font-weight:500; margin-bottom:4px; color:var(--text-light); }
+        .form-group input, .form-group textarea, .form-group select {
+            width:100%; padding:10px 12px; border-radius:6px;
+            border:1px solid var(--border); background:#0a1622; color:#fff;
+            font-family:var(--font); font-size:14px; resize:vertical;
+        }
+        .form-group textarea { min-height:80px; }
+        .quiz-question { margin-bottom:20px; }
+        .quiz-question p { font-weight:600; margin-bottom:8px; }
+        .quiz-option {
+            display:block; padding:8px 12px; margin:4px 0;
+            border-radius:6px; cursor:pointer; border:1px solid var(--border);
+            background:rgba(255,255,255,0.02); transition:0.15s;
+        }
+        .quiz-option:hover { background:rgba(255,255,255,0.06); }
+        .quiz-option.selected { border-color:var(--accent); background:rgba(139,30,43,0.2); }
+        .quiz-result { margin-top:16px; font-weight:600; padding:12px; border-radius:8px; }
+        .hidden { display:none !important; }
+        .media-preview { max-width:100%; max-height:200px; margin:10px 0; border-radius:4px; }
+        .lock-icon { font-size:18px; }
+        @media (max-width:700px) {
+            .sidebar { width:60px; }
+            .sidebar .nav-item span:not(.nav-icon),
+            .sidebar-header h2, .sidebar-header .subtitle { display:none; }
+            .sidebar-header .emblem { font-size:28px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="emblem">🛡️</div>
+            <h2>ФСВНГ РФ</h2>
+            <div class="subtitle">RMRP Training</div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+            <button class="nav-item active" data-page="dashboard"><span class="nav-icon">📋</span> <span>Обзор</span></button>
+            <button class="nav-item" data-page="modules"><span class="nav-icon">📚</span> <span>Учебные модули</span></button>
+            <button class="nav-item" data-page="tests"><span class="nav-icon">📝</span> <span>Тестирование</span></button>
+            <button class="nav-item" data-page="library"><span class="nav-icon">📂</span> <span>Библиотека</span></button>
+            <button class="nav-item" data-page="progress"><span class="nav-icon">📊</span> <span>Прогресс</span></button>
+        </nav>
+        <div style="padding:12px; border-top:1px solid var(--border); font-size:12px; color:var(--text-light); text-align:center;">
+            v.8.0 · Двухэтапный контроль
+        </div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <h1 id="pageTitle">Обзор обучения RMRP</h1>
+            <div class="topbar-actions">
+                <span id="adminIndicator" class="admin-badge hidden">🔧 РЕЖИМ РЕДАКТИРОВАНИЯ</span>
+                <button id="toggleEditBtn" class="btn btn-outline">🔑 Админ</button>
+                <button id="resetDataBtn" class="btn btn-outline" style="color:var(--danger);">🗑 Сброс</button>
+            </div>
+        </header>
+        <div class="content-area" id="contentArea"></div>
+    </div>
+    <div class="modal-overlay hidden" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+    (function() {
+        // ---------- БЕЗОПАСНОЕ ХРАНИЛИЩЕ ----------
+        let storageAvailable = true;
+        const memoryStorage = {};
+        function getItem(key) {
+            if (storageAvailable) {
+                try { return localStorage.getItem(key); } catch (e) { storageAvailable = false; }
+            }
+            return memoryStorage[key] || null;
+        }
+        function setItem(key, value) {
+            if (storageAvailable) {
+                try { localStorage.setItem(key, value); return; } catch (e) { storageAvailable = false; }
+            }
+            memoryStorage[key] = value;
+        }
+        function clearAll() {
+            if (storageAvailable) {
+                try { localStorage.clear(); } catch (e) { storageAvailable = false; }
+            }
+            Object.keys(memoryStorage).forEach(key => delete memoryStorage[key]);
+        }
+
+        // ---------- ДАННЫЕ ----------
+        const STORAGE_KEYS = {
+            MODULES: 'rmrp_modules',
+            TESTS: 'rmrp_tests',
+            LIBRARY: 'rmrp_library',
+            PROGRESS: 'rmrp_progress',
+            ADMIN: 'rmrp_admin_mode'
+        };
+        const defaultModules = [
+            { id:'m1', title:'Основы RMRP: цели и задачи', description:'Введение в программу.', content:'RMRP (Risk Management and Resilience Program) направлена на...' },
+            { id:'m2', title:'Оценка оперативных рисков', description:'Методики выявления.', content:'Классификация: низкий, средний, высокий...' },
+            { id:'m3', title:'Планирование мероприятий', description:'Разработка планов.', content:'Этапы планирования...' },
+            { id:'m4', title:'Психологическая устойчивость', description:'Поддержка духа.', content:'Техники саморегуляции...' }
+        ];
+        const defaultTests = [
+            { id:'t1', moduleId:'m1', title:'Тест по основам RMRP', questions:[
+                { q:'Что означает RMRP?', options:['Risk Management and Resilience Program','Rapid Military Response Protocol','Resource Management Plan'], correct:0 },
+                { q:'Цель программы:', options:['Повышение зарплаты','Снижение рисков и устойчивость','Увеличение штата'], correct:1 }
+            ]},
+            { id:'t2', moduleId:'m2', title:'Тест: Оценка рисков', questions:[
+                { q:'Высокий риск требует:', options:['Наблюдения','Немедленного вмешательства','Игнорирования'], correct:1 }
+            ]}
+        ];
+        const defaultLibrary = [
+            { id:'l1', title:'Приказ ФСВНГ № 345', type:'PDF', data:null, description:'Об утверждении RMRP' },
+            { id:'l2', title:'Методичка по рискам', type:'DOC', data:null, description:'Версия 2.1' }
+        ];
+
+        let modules = [], tests = [], library = [], progress = {}, isAdminMode = false, currentPage = 'dashboard';
+
+        // ---------- МИГРАЦИЯ ПРОГРЕССА ----------
+        function migrateProgress() {
+            const raw = getItem(STORAGE_KEYS.PROGRESS);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            // Если старый формат (число), конвертируем в объект { theory: false, test: true } если 100, иначе false
+            const newProgress = {};
+            for (const key in parsed) {
+                const val = parsed[key];
+                if (typeof val === 'number') {
+                    newProgress[key] = {
+                        theory: val >= 100,
+                        test: val >= 100
+                    };
+                } else if (val && typeof val === 'object') {
+                    newProgress[key] = val;
+                } else {
+                    newProgress[key] = { theory: false, test: false };
+                }
+            }
+            return newProgress;
+        }
+
+        function loadData() {
+            modules = JSON.parse(getItem(STORAGE_KEYS.MODULES)) || JSON.parse(JSON.stringify(defaultModules));
+            tests = JSON.parse(getItem(STORAGE_KEYS.TESTS)) || JSON.parse(JSON.stringify(defaultTests));
+            library = JSON.parse(getItem(STORAGE_KEYS.LIBRARY)) || JSON.parse(JSON.stringify(defaultLibrary));
+            progress = migrateProgress();
+            isAdminMode = getItem(STORAGE_KEYS.ADMIN) === 'true';
+        }
+        function saveModules() { setItem(STORAGE_KEYS.MODULES, JSON.stringify(modules)); }
+        function saveTests() { setItem(STORAGE_KEYS.TESTS, JSON.stringify(tests)); }
+        function saveLibrary() { setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(library)); }
+        function saveProgress() { setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(progress)); }
+        function saveAdmin() { setItem(STORAGE_KEYS.ADMIN, isAdminMode.toString()); }
+
+        // Утилиты прогресса
+        function getModuleProgress(moduleId) {
+            const p = progress[moduleId] || { theory: false, test: false };
+            let percent = 0;
+            if (p.theory) percent += 50;
+            if (p.test) percent += 50;
+            return { ...p, percent };
+        }
+        function setTheoryCompleted(moduleId) {
+            if (!progress[moduleId]) progress[moduleId] = { theory: false, test: false };
+            progress[moduleId].theory = true;
+            saveProgress();
+        }
+        function setTestCompleted(moduleId) {
+            if (!progress[moduleId]) progress[moduleId] = { theory: false, test: false };
+            progress[moduleId].test = true;
+            saveProgress();
+        }
+
+        // ---------- КАСТОМНЫЕ ДИАЛОГИ ----------
+        function showAlert(message, callback) {
+            const html = `
+                <h3>Уведомление</h3>
+                <p style="color:var(--text-light); margin-bottom:16px;">${message}</p>
+                <button class="btn btn-accent close-alert-btn">OK</button>
+            `;
+            showModal(html);
+            document.querySelector('.close-alert-btn').addEventListener('click', () => { hideModal(); if (callback) callback(); });
+        }
+        function showConfirm(message, onConfirm, onCancel) {
+            const html = `
+                <h3>Подтверждение</h3>
+                <p style="color:var(--text-light); margin-bottom:16px;">${message}</p>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-danger confirm-yes-btn">Да</button>
+                    <button class="btn btn-outline confirm-no-btn">Нет</button>
+                </div>
+            `;
+            showModal(html);
+            document.querySelector('.confirm-yes-btn').addEventListener('click', () => { hideModal(); if (onConfirm) onConfirm(); });
+            document.querySelector('.confirm-no-btn').addEventListener('click', () => { hideModal(); if (onCancel) onCancel(); });
+        }
+
+        // ---------- UI ----------
+        function setActiveNav(page) {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            const active = document.querySelector(`.nav-item[data-page="${page}"]`);
+            if (active) active.classList.add('active');
+        }
+        function renderPage() {
+            const area = document.getElementById('contentArea');
+            const title = document.getElementById('pageTitle');
+            setActiveNav(currentPage);
+            switch (currentPage) {
+                case 'dashboard': title.textContent = 'Обзор обучения RMRP'; area.innerHTML = dashboardHTML(); break;
+                case 'modules': title.textContent = 'Учебные модули'; area.innerHTML = modulesHTML(); break;
+                case 'tests': title.textContent = 'Тестирование'; area.innerHTML = testsHTML(); break;
+                case 'library': title.textContent = 'Библиотека'; area.innerHTML = libraryHTML(); break;
+                case 'progress': title.textContent = 'Прогресс'; area.innerHTML = progressHTML(); break;
+            }
+        }
+
+        // ---------- ШАБЛОНЫ ----------
+        function dashboardHTML() {
+            const completed = modules.filter(m => getModuleProgress(m.id).percent >= 100).length;
+            const avg = modules.length ? Math.round(modules.reduce((s, m) => s + getModuleProgress(m.id).percent, 0) / modules.length) : 0;
+            return `
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📌 Статистика</h3>
+                    <p>Пройдено модулей (теория+тест): <strong>${completed}/${modules.length}</strong></p>
+                    <p>Средний прогресс: <strong>${avg}%</strong></p>
+                    <div class="progress-bar" style="width:100%"><div class="progress-fill" style="width:${avg}%"></div></div>
+                </div>
+                <div class="card">
+                    <h3>🛡️ О программе</h3>
+                    <p>Двухэтапная система: изучение теории и обязательное тестирование.</p>
+                    ${isAdminMode ? '<button class="btn btn-accent" id="addModuleFromDashboard">➕ Добавить модуль</button>' : ''}
+                </div>
+            </div>
+            <div class="card"><h3>📅 Последние модули</h3>
+                ${modules.slice(0,4).map(m=>{
+                    const p = getModuleProgress(m.id);
+                    let status = 'Не начат';
+                    if (p.percent === 100) status = '✅ Завершён';
+                    else if (p.theory) status = '📖 Теория пройдена';
+                    return `
+                    <div class="module-item">
+                        <div class="module-info">
+                            <h4>${m.title}</h4><span>${m.description}</span>
+                            <div class="progress-bar"><div class="progress-fill" style="width:${p.percent}%"></div></div>
+                            <small>${status} (${p.percent}%)</small>
+                        </div>
+                        <button class="btn btn-outline open-module-btn" data-id="${m.id}">Открыть</button>
+                    </div>`;
+                }).join('')}
+            </div>`;
+        }
+
+        function modulesHTML() {
+            let html = isAdminMode ? '<button class="btn btn-accent" id="addModuleBtn" style="margin-bottom:16px;">➕ Добавить модуль</button>' : '';
+            html += '<div class="grid-2">';
+            modules.forEach(m=>{
+                const p = getModuleProgress(m.id);
+                let status = 'Не начат';
+                if (p.percent === 100) status = '✅ Завершён';
+                else if (p.theory) status = '📖 Теория пройдена';
+                html += `<div class="card"><h3>${m.title}</h3><p>${m.description}</p><div class="progress-bar" style="width:100%"><div class="progress-fill" style="width:${p.percent}%"></div></div><small>${status} (${p.percent}%)</small><div class="card-actions">
+                    <button class="btn btn-outline open-module-btn" data-id="${m.id}">📖 Открыть</button>
+                    ${isAdminMode ? `<button class="btn btn-warning edit-module-btn" data-id="${m.id}">✏️</button><button class="btn btn-danger delete-module-btn" data-id="${m.id}">🗑</button>` : ''}
+                </div></div>`;
+            });
+            html += '</div>'; return html;
+        }
+
+        function testsHTML() {
+            let html = isAdminMode ? '<button class="btn btn-accent" id="addTestBtn" style="margin-bottom:16px;">➕ Добавить тест</button>' : '';
+            html += '<div class="grid-2">';
+            tests.forEach(t=>{
+                const mod = modules.find(m=>m.id===t.moduleId);
+                const prog = getModuleProgress(t.moduleId);
+                const canTake = prog.theory; // доступен только после теории
+                html += `<div class="card"><h3>${t.title}</h3><p>Модуль: ${mod?mod.title:'—'}</p><p>Вопросов: ${t.questions.length}</p>
+                    ${canTake ? 
+                        `<button class="btn btn-outline start-test-btn" data-id="${t.id}">▶ Пройти тест</button>` :
+                        `<button class="btn btn-outline btn-locked" disabled><span class="lock-icon">🔒</span> Теория не пройдена</button>`
+                    }
+                    ${isAdminMode ? `<button class="btn btn-danger delete-test-btn" data-id="${t.id}" style="margin-left:8px;">🗑</button>` : ''}
+                </div>`;
+            });
+            html += '</div>'; return html;
+        }
+
+        function libraryHTML() {
+            let html = isAdminMode ? '<button class="btn btn-accent" id="uploadFileBtn" style="margin-bottom:16px;">📤 Загрузить файл</button>' : '';
+            html += '<div class="card"><ul style="list-style:none;padding:0;">';
+            library.forEach(item=>{
+                const preview = item.data && item.type.startsWith('image/') ? `<img src="${item.data}" class="media-preview">` : (item.data?'📎':'📄');
+                html += `<li class="module-item"><div class="module-info"><h4>${preview} ${item.title}</h4><span>${item.type} · ${item.description}</span></div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline view-file-btn" data-id="${item.id}">👁</button>
+                        ${isAdminMode ? `<button class="btn btn-danger delete-library-btn" data-id="${item.id}">🗑</button>` : ''}
+                    </div></li>`;
+            });
+            html += '</ul></div>'; return html;
+        }
+
+        function progressHTML() {
+            let html = '<div class="card"><h3>📊 Прогресс (теория + тест)</h3>';
+            modules.forEach(m=>{
+                const p = getModuleProgress(m.id);
+                html += `<div style="margin:12px 0"><strong>${m.title}</strong><div class="progress-bar" style="width:100%"><div class="progress-fill" style="width:${p.percent}%"></div></div><small>${p.theory?'📖 Теория пройдена':'❌ Теория не начата'} | ${p.test?'✅ Тест сдан':'❌ Тест не сдан'} (${p.percent}%)</small></div>`;
+            });
+            html += '</div>'; return html;
+        }
+
+        // ---------- МОДАЛЬНОЕ ОКНО ----------
+        function showModal(html) {
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+        function hideModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+        // ---------- АВТОРИЗАЦИЯ ----------
+        function showLoginModal() {
+            showModal(`
+                <h3>🔐 Вход администратора</h3>
+                <div class="form-group"><label>Пароль</label><input type="password" id="adminPassword" placeholder="Пароль"></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-accent" id="loginSubmitBtn">Войти</button>
+                    <button class="btn btn-outline close-modal-btn">Отмена</button>
+                </div>
+                <p style="color:var(--text-light); margin-top:12px; font-size:12px;">Подсказка: <strong>1234</strong></p>
+            `);
+            document.getElementById('loginSubmitBtn').addEventListener('click', ()=>{
+                if (document.getElementById('adminPassword').value === '1234') {
+                    isAdminMode = true; saveAdmin(); updateAdminUI(); hideModal(); renderPage();
+                } else showAlert('Неверный пароль!');
+            });
+            document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+        }
+        function logoutAdmin() { isAdminMode = false; saveAdmin(); updateAdminUI(); renderPage(); }
+        function updateAdminUI() {
+            const indicator = document.getElementById('adminIndicator');
+            const btn = document.getElementById('toggleEditBtn');
+            if (isAdminMode) {
+                indicator.classList.remove('hidden'); btn.textContent = '🔒 Выйти'; btn.classList.add('btn-accent');
+            } else {
+                indicator.classList.add('hidden'); btn.textContent = '🔑 Админ'; btn.classList.remove('btn-accent');
+            }
+        }
+
+        // ---------- ФАЙЛЫ ----------
+        function uploadFile() {
+            const input = document.createElement('input'); input.type='file'; input.accept='*/*';
+            input.onchange = e => {
+                const file = e.target.files[0]; if(!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    library.push({ id:'f'+Date.now(), title:file.name, type:file.type||'application/octet-stream', data:ev.target.result, description:'Загруженный файл' });
+                    saveLibrary(); renderPage();
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+        function viewFile(id) {
+            const item = library.find(l=>l.id===id);
+            if(!item?.data) return showAlert('Файл не загружен.');
+            if(item.type.startsWith('image/')) {
+                showModal(`<h3>${item.title}</h3><img src="${item.data}" style="max-width:100%"><button class="btn btn-outline close-modal-btn" style="margin-top:12px;">Закрыть</button>`);
+                document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+            } else {
+                const bs = atob(item.data.split(',')[1]), mime = item.data.split(',')[0].split(':')[1].split(';')[0];
+                const ab = new ArrayBuffer(bs.length), ia = new Uint8Array(ab);
+                for(let i=0;i<bs.length;i++) ia[i]=bs.charCodeAt(i);
+                const blob = new Blob([ab],{type:mime}), url = URL.createObjectURL(blob);
+                window.open(url,'_blank');
+            }
+        }
+
+        // ---------- ОБРАБОТЧИКИ ----------
+        document.getElementById('contentArea').addEventListener('click', function(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            // Открытие модуля – просмотр + кнопка подтверждения теории
+            if (target.classList.contains('open-module-btn')) {
+                const m = modules.find(m=>m.id===target.dataset.id); if(!m) return;
+                const prog = getModuleProgress(m.id);
+                const theoryDone = prog.theory;
+                showModal(`
+                    <h3>${m.title}</h3>
+                    <p style="color:var(--text-light)">${m.description}</p>
+                    <div style="background:#0a1622; padding:16px; border-radius:8px; margin-bottom:16px;">${m.content||'Нет содержимого'}</div>
+                    ${!theoryDone ? 
+                        `<button class="btn btn-success" id="confirmTheoryBtn" data-id="${m.id}">✅ Подтверждаю, что ознакомился с материалом</button>`
+                        : `<p style="color:var(--success);">📖 Теория пройдена</p>`
+                    }
+                    <button class="btn btn-outline close-modal-btn" style="margin-top:12px;">Закрыть</button>
+                `);
+                if (!theoryDone) {
+                    document.getElementById('confirmTheoryBtn').addEventListener('click', function(){
+                        setTheoryCompleted(this.dataset.id);
+                        hideModal();
+                        renderPage();
+                    });
+                }
+                document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+            }
+
+            // Редактирование модуля (админ)
+            if (target.classList.contains('edit-module-btn')) {
+                const m = modules.find(m=>m.id===target.dataset.id); if(!m) return;
+                showModal(`
+                    <h3>Редактирование</h3>
+                    <div class="form-group"><label>Название</label><input id="editTitle" value="${m.title.replace(/"/g,'&quot;')}"></div>
+                    <div class="form-group"><label>Описание</label><textarea id="editDesc">${m.description.replace(/</g,'&lt;')}</textarea></div>
+                    <div class="form-group"><label>Содержимое (HTML)</label><textarea id="editContent" style="min-height:150px;">${(m.content||'').replace(/</g,'&lt;')}</textarea></div>
+                    <button class="btn btn-outline" id="insertImageBtn" style="margin-bottom:12px;">🖼 Вставить изображение</button>
+                    <button class="btn btn-success" id="saveEditBtn" data-id="${m.id}">Сохранить</button>
+                    <button class="btn btn-outline close-modal-btn">Отмена</button>
+                `);
+                document.getElementById('insertImageBtn').addEventListener('click', ()=>{
+                    const fi = document.createElement('input'); fi.type='file'; fi.accept='image/*';
+                    fi.onchange = ev => {
+                        const f = ev.target.files[0]; if(!f) return;
+                        const r = new FileReader();
+                        r.onload = re => { document.getElementById('editContent').value += `<img src="${re.target.result}" style="max-width:100%; margin:10px 0;">`; };
+                        r.readAsDataURL(f);
+                    };
+                    fi.click();
+                });
+                document.getElementById('saveEditBtn').addEventListener('click', function(){
+                    const idx = modules.findIndex(m=>m.id===this.dataset.id);
+                    if(idx>=0) {
+                        modules[idx].title = document.getElementById('editTitle').value;
+                        modules[idx].description = document.getElementById('editDesc').value;
+                        modules[idx].content = document.getElementById('editContent').value;
+                        saveModules(); hideModal(); renderPage();
+                    }
+                });
+                document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+            }
+
+            // Удаление модуля (админ)
+            if (target.classList.contains('delete-module-btn')) {
+                const id = target.dataset.id;
+                showConfirm('Удалить модуль?', ()=>{
+                    modules = modules.filter(m=>m.id!==id);
+                    saveModules(); renderPage();
+                });
+            }
+
+            // Запуск теста – доступен только после теории
+            if (target.classList.contains('start-test-btn')) {
+                const test = tests.find(t=>t.id===target.dataset.id); if(!test) return;
+                const prog = getModuleProgress(test.moduleId);
+                if (!prog.theory) {
+                    return showAlert('Сначала необходимо изучить теорию и подтвердить ознакомление в учебном модуле.');
+                }
+                let qHtml = `<h3>${test.title}</h3>`;
+                test.questions.forEach((q,qi)=>{
+                    qHtml += `<div class="quiz-question"><p>${qi+1}. ${q.q}</p>`;
+                    q.options.forEach((opt,oi)=> qHtml += `<label class="quiz-option"><input type="radio" name="q${qi}" value="${oi}"> ${opt}</label>`);
+                    qHtml += `</div>`;
+                });
+                qHtml += `<button class="btn btn-accent" id="submitTestBtn" data-testid="${test.id}">Завершить</button><div id="quizResult" class="quiz-result hidden"></div><button class="btn btn-outline close-modal-btn" style="margin-left:8px;">Закрыть</button>`;
+                showModal(qHtml);
+                document.getElementById('submitTestBtn').addEventListener('click', function(){
+                    const t = tests.find(t=>t.id===this.dataset.testid);
+                    let correct=0;
+                    t.questions.forEach((q,qi)=>{
+                        const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+                        if(sel && parseInt(sel.value)===q.correct) correct++;
+                    });
+                    const percent = Math.round((correct/t.questions.length)*100);
+                    const res = document.getElementById('quizResult');
+                    res.classList.remove('hidden');
+                    res.style.background = percent>=70 ? 'rgba(45,122,58,0.3)' : 'rgba(158,42,43,0.3)';
+                    res.textContent = `${correct}/${t.questions.length} (${percent}%). ${percent>=70?'✅ Тест сдан – модуль завершён':'❌ Тест не пройден'}`;
+                    if(percent>=70) {
+                        setTestCompleted(t.moduleId);
+                    }
+                });
+                document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+            }
+
+            if (target.classList.contains('delete-test-btn')) {
+                const id = target.dataset.id;
+                showConfirm('Удалить тест?', ()=>{
+                    tests = tests.filter(t=>t.id!==id);
+                    saveTests(); renderPage();
+                });
+            }
+
+            if (target.classList.contains('view-file-btn')) viewFile(target.dataset.id);
+            if (target.classList.contains('delete-library-btn')) {
+                const id = target.dataset.id;
+                showConfirm('Удалить файл?', ()=>{
+                    library = library.filter(l=>l.id!==id);
+                    saveLibrary(); renderPage();
+                });
+            }
+
+            if (target.id === 'addModuleFromDashboard' || target.id === 'addModuleBtn') showAddModuleModal();
+            if (target.id === 'addTestBtn') showAddTestModal();
+            if (target.id === 'uploadFileBtn') uploadFile();
+        });
+
+        document.getElementById('modalOverlay').addEventListener('click', e => { if(e.target === e.currentTarget) hideModal(); });
+
+        function showAddModuleModal() {
+            showModal(`
+                <h3>Новый модуль</h3>
+                <div class="form-group"><label>Название</label><input id="newModTitle"></div>
+                <div class="form-group"><label>Описание</label><textarea id="newModDesc"></textarea></div>
+                <div class="form-group"><label>Содержимое</label><textarea id="newModContent"></textarea></div>
+                <button class="btn btn-success" id="createModBtn">Создать</button>
+                <button class="btn btn-outline close-modal-btn">Отмена</button>
+            `);
+            document.getElementById('createModBtn').addEventListener('click', ()=>{
+                const t = document.getElementById('newModTitle').value.trim();
+                if(!t) return showAlert('Введите название');
+                modules.push({ id:'m'+Date.now(), title:t, description:document.getElementById('newModDesc').value, content:document.getElementById('newModContent').value });
+                saveModules(); hideModal(); renderPage();
+            });
+            document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+        }
+        function showAddTestModal() {
+            const opts = modules.map(m=>`<option value="${m.id}">${m.title}</option>`).join('');
+            showModal(`
+                <h3>Новый тест</h3>
+                <div class="form-group"><label>Название</label><input id="newTestTitle"></div>
+                <div class="form-group"><label>Модуль</label><select id="newTestModule">${opts}</select></div>
+                <div class="form-group"><label>Вопросы (JSON)</label><textarea id="newTestQuestions">[{"q":"Вопрос?","options":["A","B","C"],"correct":0}]</textarea></div>
+                <button class="btn btn-success" id="createTestBtn">Создать</button>
+                <button class="btn btn-outline close-modal-btn">Отмена</button>
+            `);
+            document.getElementById('createTestBtn').addEventListener('click', ()=>{
+                const t = document.getElementById('newTestTitle').value.trim();
+                const mId = document.getElementById('newTestModule').value;
+                let qs;
+                try { qs = JSON.parse(document.getElementById('newTestQuestions').value); } catch(e) { return showAlert('Ошибка JSON'); }
+                if(!t || !qs.length) return showAlert('Заполните поля');
+                tests.push({ id:'t'+Date.now(), moduleId:mId, title:t, questions:qs });
+                saveTests(); hideModal(); renderPage();
+            });
+            document.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+        }
+
+        // ---------- НАВИГАЦИЯ ----------
+        document.getElementById('sidebarNav').addEventListener('click', e => {
+            const btn = e.target.closest('.nav-item'); if(!btn) return;
+            currentPage = btn.dataset.page; renderPage();
+        });
+
+        document.getElementById('toggleEditBtn').addEventListener('click', ()=> isAdminMode ? logoutAdmin() : showLoginModal());
+
+        document.getElementById('resetDataBtn').addEventListener('click', ()=>{
+            showConfirm('Сбросить ВСЕ данные до исходных?', ()=>{ clearAll(); loadData(); renderPage(); });
+        });
+
+        // ---------- СТАРТ ----------
+        loadData();
+        updateAdminUI();
+        renderPage();
+    })();
+    </script>
+</body>
+</html>
